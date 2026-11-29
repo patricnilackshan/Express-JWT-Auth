@@ -13,11 +13,13 @@ A minimal Express.js app that shows stateless authentication with JSON Web Token
 
 ## Overview
 
-A personal learning project covering the core JWT flow in Express. `POST /login` signs a short-lived access token for the submitted username. An `authenticateToken` middleware checks the `Authorization: Bearer <token>` header before allowing access to `/posts`, which returns only that user's posts. Users and posts are hard-coded in memory, and the password field is not checked; the focus is on token issuing and verification.
+A personal learning project covering the core JWT flow in Express. `POST /login` verifies the username and password, then signs a short-lived access token. An `authenticateToken` middleware checks the `Authorization: Bearer <token>` header before allowing access to `/posts`, which returns only that user's posts. Demo users and posts are kept in memory; passwords are stored only as salted `scrypt` hashes and compared in constant time.
 
 ## Features
 
-- `POST /login` issues an HMAC-signed JWT (`jsonwebtoken`) with a 15-second expiry and `issuer: "patric"`
+- `POST /login` checks the password against a salted `scrypt` hash (Node `crypto`, constant-time compare) and returns `401` on bad credentials
+- Issues an HMAC-signed JWT (`jsonwebtoken`) with a configurable expiry (default 15 minutes) and `issuer: "patric"`, which is also enforced on verification
+- Refuses to start without `ACCESS_TOKEN_SECRET`
 - Bearer-token middleware returns `401` when no token is sent and `403` when the token is invalid or expired
 - `GET /posts` returns posts filtered by the username inside the token
 - EJS login form at `GET /login` that accepts JSON or form-encoded bodies
@@ -57,6 +59,8 @@ The server runs on http://localhost:3001.
 | Variable | Description |
 |----------|-------------|
 | `ACCESS_TOKEN_SECRET` | Secret used to sign and verify access tokens (required) |
+| `ACCESS_TOKEN_EXPIRES_IN` | Token lifetime, e.g. `15m`, `1h` (default `15m`) |
+| `PORT` | Server port (default `3001`) |
 
 ## Usage
 
@@ -79,7 +83,7 @@ GET http://localhost:3001/posts
 Authorization: Bearer <YOUR_ACCESS_TOKEN>
 ```
 
-Tokens expire after 15 seconds, so call `/posts` right after logging in. Sample users with posts: `Patric` and `John`.
+Demo users: `Patric` / `1234` and `John` / `5678`. Tokens expire after 15 minutes by default (set `ACCESS_TOKEN_EXPIRES_IN` to change it).
 
 ## Project Structure
 
