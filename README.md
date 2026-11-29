@@ -40,8 +40,8 @@ A personal learning project covering the core JWT flow in Express. `POST /login`
 
 ### Installation & Run
 ```bash
-git clone https://github.com/patricnilackshan/JWT-Auth-Express.git
-cd JWT-Auth-Express
+git clone https://github.com/patricnilackshan/express-jwt-auth.git
+cd express-jwt-auth
 npm install
 
 # Generate a secret and save it to .env
@@ -84,7 +84,7 @@ Tokens expire after 15 seconds, so call `/posts` right after logging in. Sample 
 ## Project Structure
 
 ```
-JWT-Auth-Express/
+express-jwt-auth/
 ├── server.js        # Express app, JWT middleware and routes
 ├── views/
 │   └── login.ejs    # Login form
